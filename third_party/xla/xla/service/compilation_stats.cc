@@ -132,9 +132,14 @@ void Stats::CompilationReport() {
   });
   LOG(INFO) << "Total runtime (ms) of HLO passes: " << total_duration;
   LOG(INFO) << "Pass name, num runs, time (ms)";
+  int64_t print_counter = 0;
   for (auto& pass_info : sorted_summary) {
     LOG(INFO) << pass_info.name << ", " << pass_info.num_runs << ", "
               << pass_info.duration_ms;
+    ++print_counter;
+    if (print_counter > 2) {
+      break;
+    }
   }
 }
 

@@ -2295,7 +2295,7 @@ PjRtStreamExecutorClient::CompileInternal(
     LayoutCanonicalizationCallback layout_canonicalization_callback,
     CompileOptions options, bool lookup_addressable_devices) {
   tsl::profiler::TraceMe traceme("PjRtStreamExecutorClient::CompileInternal");
-  VLOG(1) << "PjRtStreamExecutorClient::CompileInternal";
+  LOG(ERROR) << "PjRtStreamExecutorClient::CompileInternal";
   if (key_value_store().has_value() &&
       !options.executable_build_options.key_value_store()) {
     options.executable_build_options.set_key_value_store(*key_value_store());
@@ -2331,6 +2331,7 @@ PjRtStreamExecutorClient::CompileInternal(
     return Unimplemented("Multiple executables are not supported");
   }
 
+  LOG(ERROR) << "Returning executable";
   return BuildPjRtExecutable(xla_dump_hlo_unoptimized_snapshots
                                  ? std::make_optional(computation.proto())
                                  : std::nullopt,
@@ -2631,7 +2632,7 @@ PjRtStreamExecutorClient::LoadInternal(
       ex_options.has_debug_options() &&
       ex_options.debug_options().xla_dump_hlo_unoptimized_snapshots();
   if (dump) {
-    VLOG(1) << "Dumping deserialized executable";
+    LOG(ERROR) << "Dumping deserialized executable";
     // Override the debug_options() embedded in the module with those
     // explicitly passed in when deserializing. This allows options such as
     // --xla_dump_to to be changed. Does not quite match the naming convention
@@ -2700,14 +2701,17 @@ PjRtStreamExecutorClient::LoadInternal(
       std::move(addressable_device_logical_ids), std::move(addressable_devices),
       this, std::move(parameter_shapes), std::move(result_shape),
       std::move(output_memory_space_kind_ids));
+  LOG(ERROR) << "Executable created";
   TF_RETURN_IF_ERROR(
       executable->SetUpDonation(compile_options.parameter_is_tupled_arguments));
   if (xla_dump_hlo_unoptimized_snapshots &&
       unoptimized_hlo_module_proto.has_value()) {
+    LOG(ERROR) << "dump hlo unoptimized snapshots";
     executable->SetInputHloSnapshotBits(
         std::move(*unoptimized_hlo_module_proto),
         compile_options.executable_build_options.debug_options());
   }
+  LOG(ERROR) << "Returning loaded executable";
   return std::unique_ptr<PjRtLoadedExecutable>(std::move(executable));
 }
 
@@ -2719,7 +2723,7 @@ PjRtStreamExecutorClient::Load(std::unique_ptr<PjRtExecutable> executable,
   CompileOptions compile_options = se_executable->compile_options();
 
   tsl::profiler::TraceMe traceme("PjRtStreamExecutorClient::Load");
-  VLOG(1) << "PjRtStreamExecutorClient::Load";
+  LOG(ERROR) << "PjRtStreamExecutorClient::Load";
 
   TF_ASSIGN_OR_RETURN(auto local_executable, se_executable->ConsumeExecutable(
                                                  client(), compile_options));
